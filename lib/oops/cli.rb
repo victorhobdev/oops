@@ -394,7 +394,7 @@ module Oops
           return 2
         end
         unless ShellInit::SHELLS.include?(args.first)
-          stderr.puts "oops: unsupported shell: #{args.first} (supported: #{supported})"
+          stderr.puts "oops: unsupported shell: #{args.first.inspect} (supported: #{supported})"
           return 2
         end
         stdout.write ShellInit.snippet(args.first, bin: File.expand_path($PROGRAM_NAME))

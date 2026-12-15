@@ -60,7 +60,16 @@ class CLITest < Minitest::Test
     err = StringIO.new
     status = Oops::CLI.run(%w[init tcsh], stdout: out, stderr: err)
     assert_equal 2, status
-    assert_equal "oops: unsupported shell: tcsh (supported: zsh, bash, fish)\n", err.string
+    assert_equal "oops: unsupported shell: \"tcsh\" (supported: zsh, bash, fish)\n", err.string
+    assert_empty out.string
+  end
+
+  def test_init_unsupported_shell_escapes_terminal_control_characters
+    out = StringIO.new
+    err = StringIO.new
+    status = Oops::CLI.run(["init", "\e[31mzsh"], stdout: out, stderr: err)
+    assert_equal 2, status
+    assert_equal "oops: unsupported shell: \"\\e[31mzsh\" (supported: zsh, bash, fish)\n", err.string
     assert_empty out.string
   end
 
