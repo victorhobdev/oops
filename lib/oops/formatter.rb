@@ -85,12 +85,16 @@ module Oops
     end
 
     def json_item(record)
+      # Mask the directory first so only command and output secrets count.
+      cwd = directory(record)
+      before = @masked
       { command: clean(record.cmd.to_s).sub(/\s+\z/, ""),
-        cwd: directory(record),
+        cwd: cwd,
         exit: record.exit,
         started_at: iso_time(record.started_at),
         ended_at: iso_time(record.ended_at),
-        output: output_lines(clean(PromptSp.strip(record.output.to_s))).join("\n") }
+        output: output_lines(clean(PromptSp.strip(record.output.to_s))).join("\n"),
+        secrets_masked: @masked - before }
     end
 
     def iso_time(seconds)

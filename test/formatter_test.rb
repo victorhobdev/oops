@@ -82,10 +82,18 @@ class FormatterTest < Minitest::Test
     assert text.end_with?("]\n")
     assert_equal [{ "command" => "export TOKEN=[secret]", "cwd" => "~/app", "exit" => 1,
                     "started_at" => iso(1_761_912_185), "ended_at" => iso(1_761_912_190),
-                    "output" => "~/app [secret]" },
+                    "output" => "~/app [secret]", "secrets_masked" => 2 },
                   { "command" => "true", "cwd" => "/", "exit" => 0, "started_at" => nil, "ended_at" => nil,
-                    "output" => "" }],
+                    "output" => "", "secrets_masked" => 0 }],
                  JSON.parse(text)
+  end
+
+  def test_json_masks_directory_secrets_without_counting_them
+    r = rec(cmd: "true", out: "")
+    r.cwd = "/tmp/ghp_#{'a' * 36}"
+    item = JSON.parse(fmt.json([r])).first
+    assert_equal "/tmp/[secret]", item["cwd"]
+    assert_equal 0, item["secrets_masked"]
   end
 
   def test_json_keeps_output_lines_and_multiline_commands
@@ -99,6 +107,7 @@ class FormatterTest < Minitest::Test
     r = rec(cmd: "cd /Users/takeuchi", out: "ghp_#{'a' * 36}\n")
     r.cwd = "/Users/takeuchi"
     item = JSON.parse(fmt(show_secrets: true).json([r])).first
+    assert_equal 0, item["secrets_masked"]
     assert_equal ["cd /Users/takeuchi", "/Users/takeuchi", "ghp_#{'a' * 36}"],
                  item.values_at("command", "cwd", "output")
   end
